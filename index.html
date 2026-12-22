@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080608">
+<title>Para Abril Vivian 💗</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080608}
+body{display:grid;place-items:center;font-family:Consolas,"Courier New",monospace;color:#eee}
+main{position:relative;width:min(100vw,56.25vh);height:min(100vh,177.78vw);aspect-ratio:9/16;overflow:hidden;background:radial-gradient(ellipse at 50% 43%,#24151b 0,#100b10 42%,#050506 100%)}
+canvas{display:block;width:100%;height:100%}
+.note{position:absolute;left:0;right:0;bottom:4.2%;text-align:center;padding:0 5%;text-shadow:0 0 12px #f6a9a9;font-size:clamp(10px,2.5vw,16px);line-height:1.7;letter-spacing:.03em;pointer-events:none}
+.note .dim{color:#aaa;font-size:.82em}
+.hint{position:absolute;top:2%;right:4%;font-size:10px;color:#ffffff55;letter-spacing:.12em}
+</style>
+</head>
+<body>
+<main>
+<canvas id="scene" aria-label="Animación de un ramo de tulipanes rosas para Abril"></canvas>
+<div class="hint">PARA TI ✦</div>
+<div class="note">De: Luis Zarco<br>Para: Abril Vivian<br><span class="dim">Feliz cumple eiprik te quiero mucho :)</span></div>
+</main>
+<script>
+(()=>{
+const canvas=document.querySelector('#scene'),ctx=canvas.getContext('2d');
+let W=0,H=0,dpr=1,start=performance.now(),paused=false,last=0;
+function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+new ResizeObserver(resize).observe(canvas);
+const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+const flowers=[[-.04,-.36],[-.28,-.31],[.25,-.29],[-.42,-.13],[.40,-.12],[-.15,-.12],[.15,-.08],[-.31,.03],[.31,.05],[0,.03],[-.12,.17],[.14,.18]];
+const petals=Array.from({length:44},()=>({x:rand(-.1,1.1),y:rand(-.2,1.2),s:rand(2,6),v:rand(.025,.11),a:rand(0,6.28),w:rand(.5,2)}));
+function line(x1,y1,x2,y2,width,color){ctx.beginPath();ctx.moveTo(x1,y1);ctx.quadraticCurveTo((x1+x2)/2+width*2,(y1+y2)/2,x2,y2);ctx.lineWidth=width;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke()}
+function leaf(x,y,angle,len,scale){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(len*.25,-len*.42,len*.88,-len*.35,len,0);ctx.bezierCurveTo(len*.7,len*.15,len*.2,len*.12,0,0);let g=ctx.createLinearGradient(0,-len*.2,len,0);g.addColorStop(0,'#183d27');g.addColorStop(.55,'#78a34c');g.addColorStop(1,'#244a2b');ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#a2bd70';ctx.globalAlpha=.55;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(2,0);ctx.quadraticCurveTo(len*.5,-len*.05,len*.94,0);ctx.stroke();ctx.restore()}
+function tulip(x,y,size,phase,time){
+ const sway=Math.sin(time*.75+phase)*.035*size;
+ ctx.save();ctx.translate(x+sway,y);ctx.scale(size,size);
+ // stem and leaves
+ line(0,12,Math.sin(phase)*7,135,5,'#547b3c');
+ leaf(-2,88,2.65,60,1);leaf(1,108,.35,66,1);
+ // bloom silhouette
+ ctx.translate(0,5);ctx.rotate(Math.sin(time*.8+phase)*.035);
+ const grad=ctx.createLinearGradient(-30,-65,35,20);grad.addColorStop(0,'#ffe5df');grad.addColorStop(.35,'#f58aa8');grad.addColorStop(.72,'#d83d72');grad.addColorStop(1,'#8d204b');
+ for(let i=0;i<6;i++){let a=i*Math.PI/3;ctx.save();ctx.rotate(a);ctx.beginPath();ctx.moveTo(0,5);ctx.bezierCurveTo(-29,-12,-27,-55,-9,-72);ctx.quadraticCurveTo(0,-79,9,-72);ctx.bezierCurveTo(27,-55,29,-12,0,5);ctx.fillStyle=grad;ctx.fill();ctx.strokeStyle='#ffd0d5';ctx.globalAlpha=.22;ctx.lineWidth=1;ctx.stroke();ctx.restore()}
+ ctx.beginPath();ctx.ellipse(0,-2,13,8,0,0,Math.PI*2);ctx.fillStyle='#f4c28c';ctx.fill();ctx.restore()
+}
+function bouquet(t){
+ const intro=ease(t/4),cx=W*.5,base=H*.70;
+ // wrapper
+ ctx.save();ctx.translate(cx,base);
+ ctx.globalAlpha=intro;
+ let wrap=ctx.createLinearGradient(-W*.3,0,W*.3,0);wrap.addColorStop(0,'#966b55');wrap.addColorStop(.5,'#f4d8b5');wrap.addColorStop(1,'#a8785e');
+ ctx.beginPath();ctx.moveTo(-W*.27,-H*.31);ctx.quadraticCurveTo(-W*.2,-H*.19,-W*.07,-H*.02);ctx.lineTo(-W*.12,H*.035);ctx.quadraticCurveTo(0,H*.01,W*.12,H*.035);ctx.lineTo(W*.07,-H*.02);ctx.quadraticCurveTo(W*.2,-H*.19,W*.27,-H*.31);ctx.closePath();ctx.fillStyle=wrap;ctx.fill();
+ ctx.strokeStyle='#f7d9b7';ctx.globalAlpha=intro*.6;ctx.lineWidth=2;ctx.stroke();
+ // tied stems converging
+ for(let i=0;i<flowers.length;i++){let [fx,fy]=flowers[i];let x=fx*W*.72,y=fy*H*.80;line(x,y+12,0,-8,3,'#547b3c')}
+ // foliage
+ for(let i=0;i<20;i++){let a=i*2.399,rad=rand(35,105),x=Math.cos(a)*rad,y=-H*.19+Math.sin(a)*rad*.4;leaf(x,y,a+Math.PI/2,rand(35,85),1)}
+ // tulips back to front
+ flowers.forEach(([fx,fy],i)=>{const x=fx*W*.72,y=fy*H*.80;const scale=(.55+((i%4)*.09))*Math.min(W/390,1.15);ctx.globalAlpha=intro; tulip(x,y,scale,i,t)});
+ // ribbon
+ ctx.globalAlpha=intro;ctx.strokeStyle='#d7838e';ctx.lineWidth=13;ctx.lineCap='round';
+ ctx.beginPath();ctx.ellipse(0,-3,31,16,-.2,0,Math.PI*2);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(-8,6);ctx.bezierCurveTo(-32,30,-48,48,-55,77);ctx.moveTo(8,6);ctx.bezierCurveTo(35,27,46,48,57,75);ctx.lineWidth=10;ctx.stroke();
+ ctx.restore();
+}
+function draw(now){
+ if(paused){requestAnimationFrame(draw);return}
+ const elapsed=(now-start)/1000, t=elapsed;
+ ctx.clearRect(0,0,W,H);
+ // ambient rays
+ const glow=ctx.createRadialGradient(W*.5,H*.38,5,W*.5,H*.38,W*.62);glow.addColorStop(0,'#70404a33');glow.addColorStop(1,'#08060800');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+ ctx.save();ctx.globalAlpha=.12;for(let i=0;i<8;i++){ctx.beginPath();ctx.moveTo(W*.5,H*.36);ctx.lineTo(W*(i/7),0);ctx.lineTo(W*(i/7+.08),0);ctx.closePath();ctx.fillStyle='#ffc88a';ctx.fill()}ctx.restore();
+ bouquet(t);
+ // drifting petals and dust
+ petals.forEach(p=>{p.y+=p.v/60;if(p.y>1.1){p.y=-.08;p.x=rand(0,1)}p.x+=Math.sin(elapsed*p.w+p.a)*.00035;ctx.save();ctx.translate(p.x*W,p.y*H);ctx.rotate(elapsed*p.w+p.a);ctx.globalAlpha=.25+.45*(.5+.5*Math.sin(elapsed*2+p.a));ctx.fillStyle='#f6a0b2';ctx.beginPath();ctx.ellipse(0,0,p.s,p.s*.55,.4,0,Math.PI*2);ctx.fill();ctx.restore()});
+ // tiny warm lights
+ for(let i=0;i<36;i++){let x=((i*73.17)%W),y=((i*137.7+elapsed*9*(i%3+1))%H);ctx.fillStyle=`rgba(255,211,151,${.12+.3*(.5+.5*Math.sin(elapsed*2+i))})`;ctx.beginPath();ctx.arc(x,y,1+(i%3)*.45,0,Math.PI*2);ctx.fill()}
+ requestAnimationFrame(draw);
+}
+canvas.addEventListener('click',()=>{paused=!paused;if(!paused)requestAnimationFrame(draw)});
+resize();requestAnimationFrame(draw);
+})();
+</script>
+</body></html>
